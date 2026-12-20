@@ -726,6 +726,30 @@ html body #lg .lg-title{background:linear-gradient(100deg,#fff 30%,#ffe9a8 48%,#
 html body #lg #login button[type=submit],html body #lg #login .btn{background:linear-gradient(135deg,#f0a30a,#ffcf5c)!important;color:#2d1d00!important}
 input[type=file]::file-selector-button{background:linear-gradient(135deg,#0a3d2e,#1c8a68)!important;color:#fff!important;border:0;border-radius:8px;padding:6px 12px;margin-right:8px;cursor:pointer}
 html body #lg #login .lg-go,html body #lg .lg-go.btn{background:linear-gradient(135deg,#f0a30a,#ffcf5c)!important;color:#2d1d00!important;box-shadow:0 10px 26px #f0a30a55!important}
+
+/* ===== MOBILE + SPLASH FIX v2 ===== */
+#splash.out{transform:none!important;transition:opacity .35s ease,visibility .35s!important}
+#splash.out>*{opacity:0!important;transition:opacity .15s!important}
+@media(max-width:760px){
+ #splash .sp-flash,#splash .sp-beam{display:none!important}
+ #splash h1{animation-delay:.4s!important;animation-duration:.9s!important}
+ #splash p{animation-delay:.9s!important;animation-duration:.6s!important}
+ html,body{overflow-x:hidden;max-width:100vw}
+ main#m,main#m>*{min-width:0;max-width:100%}
+ .card,main#m .card{overflow:visible!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(255,255,255,.95)!important}
+ main#m .card:not(.gl){padding:14px!important}
+ table{display:block;max-width:100%!important;overflow-x:auto;-webkit-overflow-scrolling:touch}
+ table.mcards{display:block;overflow:visible;width:100%!important;box-shadow:none!important;border-radius:0!important;background:transparent}
+ table.mcards tbody{display:block}
+ table.mcards tr.mh{display:none}
+ table.mcards tr{display:block;background:#fff!important;border:1px solid #d6e6e2;border-radius:14px;padding:8px 12px;margin:0 0 10px;box-shadow:0 2px 8px #0b6b7a14}
+ table.mcards td{display:flex;align-items:flex-start;gap:12px;padding:6px 0!important;border:0!important;border-bottom:1px solid #eef4f2!important;background:transparent!important;text-align:left;word-break:break-word;min-height:0}
+ table.mcards td:last-child{border-bottom:0!important}
+ table.mcards td::before{content:attr(data-label);flex:0 0 34%;max-width:38%;font-size:11px;font-weight:700;color:#5b7a76;text-transform:uppercase;letter-spacing:.4px;padding-top:2px}
+ table.mcards td[data-label=""]{justify-content:flex-end;flex-wrap:wrap;padding-top:10px!important}
+ table.mcards td[data-label=""]::before{display:none}
+ table.mcards td .btn{margin:2px}
+}
 </style></head><body><div id="topbar"></div><div id="splash"><div class="sp-beam"></div><div class="sp-flash"></div><button class="sp-skip" type="button">Skip &#9654;</button><div class="sp-ring"><i></i><i></i><div class="sp-logo" id="spLogo"><svg viewBox="0 0 100 120"><defs><linearGradient id="sfg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd24a"/><stop offset="1" stop-color="#ff9a1a"/></linearGradient><linearGradient id="skg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#19c2b0"/><stop offset="1" stop-color="#0d8fb0"/></linearGradient></defs><path class="flame" d="M52 2c10 14 18 20 10 36-3 6-10 8-15 4-7-6-3-16 4-24 3-4 2-10 1-16z" fill="url(#sfg)"/><path d="M34 50h18v62H34z" fill="url(#skg)"/><path d="M56 82 90 50h18L68 90z" fill="url(#skg)"/><path d="M60 92 100 116H78L56 102z" fill="url(#skg)"/></svg></div></div><h1 id="spT">Department Portal</h1><p>Student &amp; Faculty Database</p><div class="sp-bar"><i></i></div></div>
 <div id="app"></div>
 <script>
@@ -1415,10 +1439,10 @@ if(CFG.url){const s=document.createElement('script');s.src='https://cdn.jsdelivr
  /* cinematic intro: full length once per visit, short after that */
  var sp=document.getElementById('splash'),seen=false;
  try{seen=sessionStorage.kpcIntro==='1';sessionStorage.kpcIntro='1'}catch(e){}
- window._introMs=calm||seen?1200:5200;
- if(sp){sp.style.setProperty('--intro',window._introMs/1000+'s');fx(sp,90,true);
+ window._introMs=calm||seen?1000:((innerWidth<760||window.Capacitor)?2800:5200);
+ if(sp){sp.style.setProperty('--intro',window._introMs/1000+'s');fx(sp,innerWidth<760?36:90,true);
   sp.querySelector('.sp-skip').onclick=function(){sp.classList.add('out');setTimeout(function(){sp.remove()},800)}}
- var n=innerWidth<760?30:65;
+ var n=innerWidth<760?16:65;
  function attach(){fx(document.querySelector('header.kh'),n);fx(document.getElementById('lg'),n)}
  new MutationObserver(attach).observe(document.getElementById('app'),{childList:true});attach();
 })();
@@ -1454,7 +1478,26 @@ if(CFG.url){const s=document.createElement('script');s.src='https://cdn.jsdelivr
   if(st.k==='modal'){H.back()}
  });
 })();
-</script><!-- APK_UPDATE_CHECKER -->
+</script><script>
+/* mobile: list tables -> stacked cards (labels from header row) */
+(function(){
+ function lab(t){
+  if(t.id||t.getAttribute('style')||t.hasAttribute('border'))return;
+  var r=t.rows;if(r.length<1)return;
+  var h=r[0];if(h.querySelector('td')||!h.querySelector('th'))return;
+  var n=[].map.call(h.cells,function(x){return x.textContent.trim()});
+  for(var i=1;i<r.length;i++){if(r[i].cells.length!==n.length||r[i].querySelector('th'))return}
+  h.classList.add('mh');
+  for(var i=1;i<r.length;i++){for(var j=0;j<n.length;j++)r[i].cells[j].setAttribute('data-label',n[j])}
+  t.classList.add('mcards');
+ }
+ var q=0;function run(){q=0;document.querySelectorAll('main table').forEach(lab)}
+ var a=document.getElementById('app');
+ if(a)new MutationObserver(function(){if(!q){q=1;requestAnimationFrame(run)}}).observe(a,{childList:true,subtree:true});
+ run();
+})();
+</script>
+<!-- APK_UPDATE_CHECKER -->
 <script>
 (function(){
 var V=Number('__BUILD_VERSION__'),R='__REPO__';
